@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Seo } from '../components/ui/Seo';
 import { PageHero } from '../components/ui/PageHero';
-import { COMPANY, CONTACTS } from '../content/company';
+import { useSiteContent } from '../data/useSiteContent';
+import { STOCK_PHOTO_CREDITS } from '../content/stockPhotos';
 
 const PENDING = 'Information en cours de publication';
 
@@ -15,7 +16,8 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
 }
 
 export function LegalNoticePage() {
-  const { legal } = COMPANY;
+  const { company, contacts } = useSiteContent();
+  const { legal } = company;
   return (
     <>
       <Seo title="Mentions légales" description="Mentions légales du site E-GUITAP." />
@@ -24,14 +26,14 @@ export function LegalNoticePage() {
         <section className="space-y-3">
           <h2 className="font-poppins text-xl font-bold text-marine">Éditeur du site</h2>
           <dl className="text-sm">
-            <Row label="Dénomination" value={COMPANY.fullName} />
-            <Row label="Nom commercial" value={COMPANY.brandName} />
+            <Row label="Dénomination" value={company.fullName} />
+            <Row label="Nom commercial" value={company.brandName} />
             <Row label="Forme juridique" value={legal.legalForm} />
             <Row label="RCCM" value={legal.rccm} />
             <Row label="NIF" value={legal.nif} />
-            <Row label="Siège" value={`${COMPANY.headOffice}, ${COMPANY.country}`} />
-            <Row label="Téléphone" value={CONTACTS.phone.value} />
-            <Row label="E-mail" value={CONTACTS.email.value} />
+            <Row label="Siège" value={`${company.headOffice}, ${company.country}`} />
+            <Row label="Téléphone" value={contacts.phone?.value ?? null} />
+            <Row label="E-mail" value={contacts.email?.value ?? null} />
             <Row label="Responsable de la publication" value={legal.publicationManager} />
           </dl>
         </section>
@@ -52,6 +54,24 @@ export function LegalNoticePage() {
             Le nom, le logo et la charte graphique E-GUITAP sont la propriété de l'entreprise. Toute
             reproduction sans autorisation est interdite.
           </p>
+        </section>
+        <section className="space-y-3 text-sm leading-relaxed text-slate-text">
+          <h2 className="font-poppins text-xl font-bold text-marine">Crédits photos</h2>
+          <p>
+            Les photos marquées « Photo d'illustration » proviennent d'Unsplash (licence Unsplash). Elles
+            illustrent nos métiers et ne représentent ni des chantiers, ni des terrains, ni des équipes
+            d'E-GUITAP.
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            {STOCK_PHOTO_CREDITS.map((c) => (
+              <li key={c.sourceUrl}>
+                {c.alt} :{' '}
+                <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-marine underline">
+                  {c.author} / Unsplash
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     </>

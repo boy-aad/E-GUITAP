@@ -19,6 +19,31 @@
   --color-gn-yellow: #FCD116;
   --color-gn-green: #009460;
   --color-gn-green-hover: #007A4F;
+  /* Vert des boutons WhatsApp : texte blanc lisible (contraste 5,4:1, AA). */
+  --color-gn-green-dark: #006B45;
+
+  /* Ressort amorti critique (amortissement 1, réponse 0,4 s), à utiliser avec ~600 ms :
+     aucun rebond, arrivée douce. Utilitaire Tailwind : `ease-spring`. */
+  --ease-spring: linear(0, 0.0596 4.2%, 0.186 8.3%, 0.3294 12.5%, 0.4656 16.7%, 0.584 20.8%, 0.6819 25%, 0.7601 29.2%, 0.821 33.3%, 0.8677 37.5%, 0.9029 41.7%, 0.9292 45.8%, 0.9487 50%, 0.963 54.2%, 0.9734 58.3%, 0.9809 62.5%, 0.9864 66.7%, 0.9903 70.8%, 0.9931 75%, 0.9951 79.2%, 0.9966 83.3%, 0.9976 87.5%, 0.9983 91.7%, 0.9988 95.8%, 1);
+}
+
+/* Typographie : titres avec approche resserrée à grande taille, lignes équilibrées. */
+@layer base {
+  h1, h2 {
+    letter-spacing: -0.015em;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  /* Responsive : un enfant de grille ne s'élargit jamais au-delà de sa colonne à cause
+     d'un contenu long (sinon la page déborde à droite sur mobile). */
+  .grid > * {
+    min-width: 0;
+  }
+  /* Mots et adresses très longs (e-mails, URL) : coupés plutôt que de déborder. */
+  body {
+    overflow-wrap: break-word;
+  }
 }
 
 body {
@@ -50,4 +75,424 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-gold-hover);
+}
+
+/* ---------------------------------------------------------------------------
+   Mouvements (fondu seul, sans déplacement, si l'utilisateur demande à réduire les animations)
+   --------------------------------------------------------------------------- */
+
+/* Apparition au défilement : voir components/ui/Reveal.tsx.
+   Variantes selon le contenu : up (texte, cartes), left / right (colonnes d'une mise en page
+   en deux parties), zoom (images, bandeaux), fade (blocs larges).
+   Mouvement réduit : simple fondu, sans aucun déplacement (règle n° 16). */
+.reveal {
+  transition: opacity 450ms ease-out;
+}
+.reveal:not([data-visible]) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Transition CSS (et non @keyframes) : interruptible, repart toujours de la valeur affichée. */
+  .reveal {
+    transition:
+      opacity 600ms ease-out,
+      transform 700ms var(--ease-spring);
+  }
+  /* Côtés : déplacement horizontal sur grand écran seulement (sur mobile, montée : aucun débordement). */
+  .reveal:is([data-reveal='up'], [data-reveal='left'], [data-reveal='right']):not([data-visible]) {
+    transform: translate3d(0, 28px, 0);
+  }
+  @media (min-width: 1024px) {
+    .reveal[data-reveal='left']:not([data-visible]) {
+      transform: translate3d(-40px, 0, 0);
+    }
+    .reveal[data-reveal='right']:not([data-visible]) {
+      transform: translate3d(40px, 0, 0);
+    }
+  }
+  .reveal[data-reveal='zoom']:not([data-visible]) {
+    transform: scale(0.95);
+  }
+}
+
+/* Impression : tout le contenu est visible, même ce qui n'a pas encore été révélé. */
+@media print {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Entrée du contenu des bannières de page (au chargement), éléments décalés. */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.hero-in > * {
+  animation: fade-in 500ms ease-out both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in > * {
+    animation: hero-in 750ms var(--ease-spring) both;
+  }
+}
+.hero-in > :nth-child(2) {
+  animation-delay: 90ms;
+}
+.hero-in > :nth-child(3) {
+  animation-delay: 180ms;
+}
+.hero-in > :nth-child(4) {
+  animation-delay: 270ms;
+}
+
+/* Soulignement or animé des liens de navigation et des liens « fléchés ». */
+.link-underline {
+  background-image: linear-gradient(var(--color-gold), var(--color-gold));
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  transition: background-size 250ms ease-out;
+}
+.link-underline:hover,
+.link-underline:focus-visible,
+.link-underline[aria-current='page'] {
+  background-size: 100% 2px;
+}
+
+/* Menu mobile plein écran : entre depuis le haut et repart par le même chemin.
+   Transitions (et non @keyframes) : un appui pendant l'ouverture inverse le mouvement
+   à partir de la position affichée. */
+.mobile-menu {
+  transition:
+    opacity 200ms ease-out,
+    visibility 0s linear 0s;
+}
+.mobile-menu:not([data-open]) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 180ms ease-in,
+    visibility 0s linear 200ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu,
+  .mobile-menu-item {
+    transition-property: opacity, transform, visibility;
+    transition-duration: 200ms, 600ms, 0s;
+    transition-timing-function: ease-out, var(--ease-spring), linear;
+  }
+  .mobile-menu:not([data-open]) {
+    transform: translate3d(0, -8px, 0);
+  }
+  .mobile-menu:not([data-open]) .mobile-menu-item {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  .mobile-menu[data-open] .mobile-menu-item:nth-child(2) { transition-delay: 30ms; }
+  .mobile-menu[data-open] .mobile-menu-item:nth-child(3) { transition-delay: 60ms; }
+  .mobile-menu[data-open] .mobile-menu-item:nth-child(4) { transition-delay: 90ms; }
+  .mobile-menu[data-open] .mobile-menu-item:nth-child(5) { transition-delay: 120ms; }
+  .mobile-menu[data-open] .mobile-menu-item:nth-child(6) { transition-delay: 150ms; }
+}
+
+/* ---------------------------------------------------------------------------
+   Retour à l'appui : la réponse part au contact (pointer-down), pas au relâchement.
+   L'enfoncement est quasi instantané, le retour suit le ressort.
+   Échelle selon la taille de l'élément (plus la surface est grande, plus l'effet est discret) :
+   `.press` (boutons, puces, icônes) 0,97 ; `.press-soft` (cartes, tuiles) 0,985 ;
+   `.press-row` (lignes pleine largeur) aucune échelle, simple teinte de fond.
+   Mouvement réduit : léger assombrissement, sans changement d'échelle.
+   --------------------------------------------------------------------------- */
+.press {
+  --press-scale: 0.97;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition-property: color, background-color, border-color, box-shadow, filter;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+.press-soft {
+  --press-scale: 0.985;
+}
+.press-row {
+  --press-scale: 1;
+}
+.press:active:not(:disabled) {
+  filter: brightness(0.94);
+  transition-duration: 80ms;
+}
+.press-row:active {
+  background-color: rgb(16 44 80 / 0.05);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .press {
+    transition-property: color, background-color, border-color, box-shadow, filter, transform;
+    transition-duration: 200ms, 200ms, 200ms, 200ms, 200ms, 500ms;
+    transition-timing-function: ease-out, ease-out, ease-out, ease-out, ease-out, var(--ease-spring);
+  }
+  .press:active:not(:disabled) {
+    transform: scale(var(--press-scale));
+    filter: none;
+    transition-duration: 80ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* Indicateur d'onglet : glisse d'un onglet à l'autre (ressort), part toujours de sa
+   position affichée. Mouvement réduit : il change de place sans glisser. */
+.tab-indicator {
+  transition: opacity 200ms ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab-indicator {
+    transition:
+      opacity 200ms ease-out,
+      translate 500ms var(--ease-spring),
+      width 500ms var(--ease-spring);
+  }
+}
+
+/* Messages courts (admin) : montent depuis le bas et repartent par le bas.
+   Mouvement réduit : fondu seul. */
+.toast {
+  transition: opacity 200ms ease-out;
+}
+.toast[data-leaving] {
+  opacity: 0;
+}
+@starting-style {
+  .toast {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    transition:
+      opacity 200ms ease-out,
+      transform 500ms var(--ease-spring);
+  }
+  .toast[data-leaving] {
+    transform: translate3d(0, 12px, 0);
+  }
+  @starting-style {
+    .toast {
+      transform: translate3d(0, 12px, 0);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Fenêtres modales (<dialog>) : matérialisation (fondu + légère échelle) à l'ouverture
+   et à la fermeture, fond assombri en fondu. Navigateurs sans @starting-style :
+   apparition directe, sans perte de fonctionnalité.
+   --------------------------------------------------------------------------- */
+.dialog-anim,
+.dialog-anim::backdrop {
+  opacity: 0;
+  transition:
+    opacity 200ms ease-out,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+.dialog-anim[open],
+.dialog-anim[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .dialog-anim[open],
+  .dialog-anim[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog-anim {
+    transform: scale(0.96);
+    transition:
+      opacity 200ms ease-out,
+      transform 500ms var(--ease-spring),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  .dialog-anim[open] {
+    transform: none;
+  }
+  @starting-style {
+    .dialog-anim[open] {
+      transform: scale(0.96);
+    }
+  }
+}
+
+/* Tiroir latéral (navigation mobile de l'administration) : entre par la gauche
+   et repart par la gauche. Mouvement réduit : fondu seul. */
+.dialog-drawer,
+.dialog-drawer::backdrop {
+  opacity: 0;
+  transition:
+    opacity 200ms ease-out,
+    overlay 300ms allow-discrete,
+    display 300ms allow-discrete;
+}
+.dialog-drawer[open],
+.dialog-drawer[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .dialog-drawer[open],
+  .dialog-drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog-drawer {
+    opacity: 1;
+    transform: translate3d(-100%, 0, 0);
+    transition:
+      transform 300ms var(--ease-spring),
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
+  }
+  .dialog-drawer[open] {
+    transform: none;
+  }
+  @starting-style {
+    .dialog-drawer[open] {
+      opacity: 1;
+      transform: translate3d(-100%, 0, 0);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Matériau translucide des barres flottantes (en-tête, barres collantes) : le contenu
+   défile dessous. Transparence réduite : surface opaque, sans flou.
+   Contraste renforcé : fond plein et bordure marquée.
+   --------------------------------------------------------------------------- */
+.material-bar {
+  background-color: rgb(255 255 255 / 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+.material-bar-paper {
+  background-color: rgb(250 250 247 / 0.8);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .material-bar,
+  .material-bar-paper {
+    background-color: rgb(255 255 255 / 0.97);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .material-bar,
+  .material-bar-paper {
+    background-color: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .material-bar {
+    background-color: #fff;
+  }
+  .dialog-anim::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .material-bar,
+  .material-bar-paper {
+    background-color: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 1px solid var(--color-marine) !important;
+  }
+}
+
+/* Mouvement réduit : plus de défilement animé ni d'icône en rotation ou en rebond
+   (le libellé « Chargement… » ou l'état du bouton suffit). Les fondus restent. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .animate-spin,
+  .animate-bounce,
+  .animate-ping {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Hero de l'accueil : effet Ken Burns et scène animée de repli
+   --------------------------------------------------------------------------- */
+@keyframes ken-burns {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.08) translate(-1.2%, -1%); }
+}
+@keyframes hero-text-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes skyline-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-1600px); }
+}
+@keyframes plot-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes glow-breathe {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+@keyframes dust-float {
+  0% { opacity: 0; transform: translateY(0); }
+  30% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-60px); }
+}
+
+.hero-scene-plots path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.hero-scene-dust { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ken-burns { animation: ken-burns 12s ease-out both; }
+  .hero-text-in { animation: hero-text-in 700ms var(--ease-spring) both; }
+  .hero-scene-far { animation: skyline-drift 240s linear infinite; }
+  .hero-scene-mid { animation: skyline-drift 160s linear infinite; }
+  .hero-scene-near { animation: skyline-drift 100s linear infinite; }
+  .hero-scene-breathe { animation: glow-breathe 8s ease-in-out infinite alternate; }
+  .hero-scene-plots path {
+    stroke-dashoffset: 1;
+    animation: plot-draw 3s ease-out forwards;
+  }
+  .hero-scene-dust { animation: dust-float 9s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene-dust { display: none; }
+}
+
+/* Écran de chargement : barre indéterminée. */
+@keyframes loading-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading-bar { animation: loading-slide 1.2s ease-in-out infinite; }
 }
