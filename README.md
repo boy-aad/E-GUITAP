@@ -149,6 +149,11 @@ Secrets à définir dans Supabase (Edge Functions → Secrets) : `TURNSTILE_SECR
 
 Application monopage : l'hébergeur doit renvoyer `index.html` pour toutes les routes.
 
+Hébergement : **Vercel**, configuré par `vercel.json` (réécriture vers `index.html`, cache long des
+fichiers versionnés de `/assets/*.js|css`, en-têtes de sécurité). La branche `main` part en production
+sur `https://www.eguitap.com` (le domaine nu `eguitap.com` y redirige) ; les autres branches donnent
+des aperçus. Les variables `VITE_*` se règlent dans Vercel → Settings → Environment Variables.
+
 ### Liste de mise en ligne (secrets et paramètres)
 
 | Où | Paramètre | Rôle |
@@ -156,7 +161,7 @@ Application monopage : l'hébergeur doit renvoyer `index.html` pour toutes les r
 | Hébergeur (variables de build) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | connexion à Supabase (valeurs publiques) |
 | Hébergeur | `VITE_TURNSTILE_SITE_KEY` | anti-robot du formulaire (clé publique) |
 | Hébergeur | `VITE_SITE_URL` | adresse publique : canonique, partage, `sitemap.xml` |
-| Hébergeur | réécriture de toutes les routes vers `index.html` | application monopage |
+| Hébergeur | réécriture de toutes les routes vers `index.html` (`vercel.json`) | application monopage |
 | Supabase → Edge Functions → Secrets | `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY` | `submit-inquiry` (obligatoires) |
 | Supabase → Edge Functions → Secrets | `RESEND_FROM`, `INQUIRY_NOTIFY_TO` | expéditeur et destinataire des notifications (facultatifs) |
 | Supabase → Edge Functions → Secrets | `ALLOWED_ORIGINS` | domaine(s) de production, séparés par des virgules (`submit-inquiry` et `admin-users`) |
