@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { SearchX } from 'lucide-react';
 import { Seo } from '../components/ui/Seo';
+import { PAGE_META } from '../content/pageMeta';
 import { PageHero } from '../components/ui/PageHero';
 import { Container } from '../components/ui/Section';
 import { Reveal } from '../components/ui/Reveal';
@@ -47,10 +48,7 @@ export function OffersPage() {
 
   return (
     <>
-      <Seo
-        title="Nos offres"
-        description="Le catalogue des offres d'E-GUITAP : BTP, immobilier et aménagement foncier, commerce général, import-export. Demandez un devis en ligne."
-      />
+      <Seo {...PAGE_META['/offres']} />
       <PageHero eyebrow="Catalogue" title="Nos offres" crumbs={[{ label: 'Nos offres' }]} image={stockImage('pageOffres')}>
         <p>
           Toutes nos prestations, par domaine d'activité. Chaque offre est établie sur devis, selon votre projet :

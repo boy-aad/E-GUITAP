@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { useLocation } from 'react-router';
-import { absoluteUrl, serializeJsonLd } from '../../lib/seo';
+import { absoluteUrl, removePrerenderedHead, serializeJsonLd } from '../../lib/seo';
+import { fullTitle as pageTitle } from '../../content/pageMeta';
 
 type SeoProps = {
   title: string;
@@ -12,20 +14,23 @@ type SeoProps = {
   jsonLd?: object | object[];
 };
 
-const SITE = 'E-GUITAP';
 /** Image de partage par défaut, dérivée du logo (1200 × 630). */
 export const DEFAULT_OG_IMAGE = '/og/default.png';
 
 /**
  * Titre, description, lien canonique, balises de partage et données structurées par page.
  * React 19 place automatiquement <title>, <meta> et <link> dans le <head>.
+ * Le HTML servi contient déjà ces balises, pré-rendues au build : elles sont retirées
+ * dès que celles de React sont en place (removePrerenderedHead).
  */
 export function Seo({ title, description, image, noindex, jsonLd }: SeoProps) {
   const { pathname } = useLocation();
-  const fullTitle = title === SITE ? `${SITE} — Construire • Échanger • Développer` : `${title} | ${SITE}`;
+  const fullTitle = pageTitle(title);
   const url = absoluteUrl(pathname);
   const ogImage = absoluteUrl(image ?? DEFAULT_OG_IMAGE);
   const isDefaultImage = !image;
+
+  useEffect(removePrerenderedHead, []);
 
   return (
     <>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { ArrowRight, Home } from 'lucide-react';
 import { Seo } from '../components/ui/Seo';
+import { NOT_FOUND_META } from '../content/pageMeta';
 import { Button } from '../components/ui/Button';
 import { Skyline, TricolorBand } from '../components/brand/Skyline';
 import { NAV_ITEMS } from '../components/layout/navigation';
@@ -8,7 +9,7 @@ import { NAV_ITEMS } from '../components/layout/navigation';
 export function NotFoundPage() {
   return (
     <>
-      <Seo title="Page introuvable" description="La page demandée n'existe pas ou a été déplacée." noindex />
+      <Seo {...NOT_FOUND_META} noindex />
       <section className="relative isolate overflow-hidden bg-gradient-to-br from-marine-dark via-marine to-marine-light text-white">
         <Skyline className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 w-full text-marine-light/70 sm:h-44" />
         <div className="absolute -right-24 -top-24 -z-10 h-96 w-96 rounded-full bg-gold/10 blur-3xl" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import { Info } from 'lucide-react';
 import { Seo } from '../components/ui/Seo';
+import { PAGE_META } from '../content/pageMeta';
 import { PageHero } from '../components/ui/PageHero';
 import { stockImage } from '../content/stockPhotos';
 import { LAND_DISCLAIMER, formatHectares, totalAreaHa } from '../content/landProjects';
@@ -16,10 +17,7 @@ export function ProjectsPage() {
   const { filtered, filters, reset } = useProjectFilters(projects);
   return (
     <>
-      <Seo
-        title="Nos projets"
-        description="Les projets fonciers d'E-GUITAP en Guinée : localisation, superficie annoncée et potentiel de développement de chaque site."
-      />
+      <Seo {...PAGE_META['/projets']} />
       <PageHero
         eyebrow="Nos projets"
         title="Projets fonciers"

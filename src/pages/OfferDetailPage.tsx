@@ -1,6 +1,7 @@
 import { useParams } from 'react-router';
 import { ArrowUpRight, MessageSquare, Phone } from 'lucide-react';
 import { Seo } from '../components/ui/Seo';
+import { offerMeta } from '../content/pageMeta';
 import { PageHero } from '../components/ui/PageHero';
 import { Container } from '../components/ui/Section';
 import { Badge, Card } from '../components/ui/Card';
@@ -30,8 +31,7 @@ export function OfferDetailPage() {
   return (
     <>
       <Seo
-        title={offer.title}
-        description={offer.summary ?? `${offer.title} — offre E-GUITAP, sur devis.`}
+        {...offerMeta(offer)}
         // Image de partage : uniquement une vraie image (les illustrations SVG ne sont pas lues par les réseaux).
         image={offer.cover ? mediaImage(offer.cover).src : null}
       />
