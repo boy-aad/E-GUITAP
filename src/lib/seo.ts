@@ -18,7 +18,7 @@ export function organizationJsonLd({ company, contacts }: Pick<SiteContent, 'com
     name: company.brandName,
     legalName: company.fullName,
     url: `${origin}/`,
-    logo: `${origin}/assets/logo/eguitap-logo.svg`,
+    logo: `${origin}/icon-512.png`,
     ...(company.signatures.institutional ? { description: company.signatures.institutional } : {}),
     ...(contacts.phone ? { telephone: contacts.phone.raw } : {}),
     ...(contacts.email ? { email: contacts.email.raw } : {}),
@@ -31,6 +31,8 @@ export function organizationJsonLd({ company, contacts }: Pick<SiteContent, 'com
     ...(contacts.social.length ? { sameAs: contacts.social.map((s) => s.url) } : {}),
   };
   return [
+    // Nom du site affiché par Google au-dessus du résultat (à défaut : le nom de domaine).
+    { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${origin}/#site`, name: company.brandName, url: `${origin}/`, inLanguage: 'fr' },
     { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${origin}/#organisation`, ...base },
     {
       '@context': 'https://schema.org',
@@ -55,6 +57,14 @@ export function breadcrumbJsonLd(items: Crumb[], currentPath: string) {
       item: absoluteUrl(item.to ?? currentPath),
     })),
   };
+}
+
+/**
+ * Retire les balises du <head> pré-rendues au build (attribut data-prerender, scripts/prerender.mjs),
+ * une fois que React a posé les siennes : jamais deux titres ni deux liens canoniques.
+ */
+export function removePrerenderedHead() {
+  for (const node of document.head.querySelectorAll('[data-prerender]')) node.remove();
 }
 
 /** Sérialise des données JSON-LD pour une balise <script> (aucun « < » ne peut fermer la balise). */

@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { Seo } from '../components/ui/Seo';
+import { PAGE_META } from '../content/pageMeta';
 import { Button } from '../components/ui/Button';
 import { Section } from '../components/ui/Section';
 import { Reveal } from '../components/ui/Reveal';
@@ -37,8 +38,7 @@ export function HomePage() {
   return (
     <>
       <Seo
-        title="E-GUITAP"
-        description="E-GUITAP, entreprise guinéenne multisectorielle basée à Dubréka et Conakry : BTP, immobilier et aménagement foncier, commerce général, import-export, et projets fonciers."
+        {...PAGE_META['/']}
         jsonLd={organizationJsonLd({ company, contacts })}
       />
 

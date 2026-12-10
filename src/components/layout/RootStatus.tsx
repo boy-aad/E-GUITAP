@@ -1,8 +1,10 @@
+import { useEffect } from 'react';
 import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { RefreshCw } from 'lucide-react';
 import { Logo } from '../brand/Logo';
 import { Skyline, TricolorBand } from '../brand/Skyline';
 import { Button } from '../ui/Button';
+import { removePrerenderedHead } from '../../lib/seo';
 
 /** Écran affiché pendant le premier chargement du contenu. */
 export function LoadingScreen() {
@@ -21,6 +23,7 @@ export function LoadingScreen() {
 /** Écran affiché si le contenu n'a pas pu être chargé (réseau, base indisponible…). */
 export function RootErrorScreen() {
   const error = useRouteError();
+  useEffect(removePrerenderedHead, []);
   const detail = isRouteErrorResponse(error)
     ? `${error.status} ${error.statusText}`
     : error instanceof Error

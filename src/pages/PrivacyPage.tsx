@@ -1,4 +1,5 @@
 import { Seo } from '../components/ui/Seo';
+import { PAGE_META } from '../content/pageMeta';
 import { PageHero } from '../components/ui/PageHero';
 import { useSiteContent } from '../data/useSiteContent';
 
@@ -9,7 +10,7 @@ export function PrivacyPage() {
   const { contacts } = useSiteContent();
   return (
     <>
-      <Seo title="Confidentialité" description="Politique de confidentialité du site E-GUITAP." />
+      <Seo {...PAGE_META['/confidentialite']} />
       <PageHero eyebrow="Informations légales" title="Politique de confidentialité" />
       <div className="mx-auto max-w-3xl space-y-8 px-4 py-14 text-sm leading-relaxed text-slate-text sm:px-6 lg:py-20">
         <section className="space-y-3">

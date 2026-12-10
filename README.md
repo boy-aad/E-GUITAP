@@ -147,9 +147,9 @@ Secrets à définir dans Supabase (Edge Functions → Secrets) : `TURNSTILE_SECR
 
 ## Déploiement
 
-Application monopage : l'hébergeur doit renvoyer `index.html` pour toutes les routes.
+Application monopage, pré-rendue au build pour le référencement (voir « Référencement ») : chaque page publique a son propre fichier HTML ; les autres routes de l'application renvoient `app.html`.
 
-Hébergement : **Vercel**, configuré par `vercel.json` (réécriture vers `index.html`, cache long des
+Hébergement : **Vercel**, configuré par `vercel.json` (réécriture de `/offres/:slug`, `/projets/:slug` et `/admin/*` vers `app.html` quand aucun fichier pré-rendu n'existe, `404.html` avec le statut 404 pour toute autre adresse inconnue, cache long des
 fichiers versionnés de `/assets/*.js|css`, en-têtes de sécurité). La branche `main` part en production
 sur `https://www.eguitap.com` (le domaine nu `eguitap.com` y redirige) ; les autres branches donnent
 des aperçus. Les variables `VITE_*` se règlent dans Vercel → Settings → Environment Variables.
@@ -161,7 +161,7 @@ des aperçus. Les variables `VITE_*` se règlent dans Vercel → Settings → En
 | Hébergeur (variables de build) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | connexion à Supabase (valeurs publiques) |
 | Hébergeur | `VITE_TURNSTILE_SITE_KEY` | anti-robot du formulaire (clé publique) |
 | Hébergeur | `VITE_SITE_URL` | adresse publique : canonique, partage, `sitemap.xml` |
-| Hébergeur | réécriture de toutes les routes vers `index.html` (`vercel.json`) | application monopage |
+| Hébergeur | réécritures vers `app.html` (`vercel.json`) | routes de l'application non pré-rendues |
 | Supabase → Edge Functions → Secrets | `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY` | `submit-inquiry` (obligatoires) |
 | Supabase → Edge Functions → Secrets | `RESEND_FROM`, `INQUIRY_NOTIFY_TO` | expéditeur et destinataire des notifications (facultatifs) |
 | Supabase → Edge Functions → Secrets | `ALLOWED_ORIGINS` | domaine(s) de production, séparés par des virgules (`submit-inquiry` et `admin-users`) |
@@ -184,9 +184,12 @@ l'éditeur SQL de Supabase : toutes les lignes doivent indiquer `ok = true`.
 ## Référencement (SEO)
 
 - `VITE_SITE_URL` (adresse publique, sans « / » final) : liens canoniques, balises de partage et `sitemap.xml`. À définir sur l'hébergeur de production ; sans elle, l'adresse du navigateur est utilisée et aucun sitemap n'est généré.
-- `npm run build` lance ensuite `scripts/generate-sitemap.mjs` (`postbuild`) : `dist/sitemap.xml` (pages fixes + offres et projets publiés, lus avec la clé publique) et ligne `Sitemap:` ajoutée à `dist/robots.txt`.
+- `npm run build` lance ensuite `scripts/prerender.mjs` (`postbuild`), qui lit le contenu publié avec la clé publique et écrit, pour chaque page publique (pages fixes, offres, projets), un `index.html` contenant déjà son titre, sa description, son lien canonique, ses balises de partage et un contenu textuel de secours (titre, résumé, liens ; `LAND_DISCLAIMER` sur les projets). Il produit aussi `app.html` (coquille neutre, sans canonique), `404.html` (`noindex`), `sitemap.xml` et la ligne `Sitemap:` de `robots.txt`. Les balises pré-rendues portent `data-prerender` et sont retirées dès que le composant `Seo` a posé les siennes.
+- Titres et descriptions : source unique `src/content/pageMeta.ts`, lue par les pages et par le pré-rendu (Node l'exécute directement : imports avec extension `.ts`).
+- Une offre ou un projet publié après le dernier déploiement fonctionne (via `app.html`) mais n'est pré-rendu et ajouté au sitemap qu'au déploiement suivant.
+- Favicon : `public/favicon.ico` (16/32/48), `favicon.svg`, `favicon-96x96.png`, `apple-touch-icon.png`, `icon-192.png` / `icon-512.png` et `site.webmanifest`, tirés du symbole sur un format carré (exigence de Google, multiple de 48 px).
 - `public/robots.txt` : `/admin` exclu. Image de partage par défaut : `public/og/default.png` (1200 × 630, dérivée du logo).
-- Données structurées : `Organization` + `LocalBusiness` sur l'accueil (champs publiés uniquement), `BreadcrumbList` sur toutes les pages à bannière ; la page 404 est en `noindex`.
+- Données structurées : `WebSite` (nom du site affiché par Google) + `Organization` + `LocalBusiness` sur l'accueil (champs publiés uniquement), `BreadcrumbList` sur toutes les pages à bannière ; la page 404 est en `noindex`.
 
 ## Branches
 

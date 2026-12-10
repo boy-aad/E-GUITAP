@@ -1,5 +1,6 @@
 import { Eye, Globe2, Layers, MapPin, Target, type LucideIcon } from 'lucide-react';
 import { Seo } from '../components/ui/Seo';
+import { PAGE_META } from '../content/pageMeta';
 import { PageHero } from '../components/ui/PageHero';
 import { stockImage } from '../content/stockPhotos';
 import { Section } from '../components/ui/Section';
@@ -19,10 +20,7 @@ export function CompanyPage() {
 
   return (
     <>
-      <Seo
-        title="L'entreprise"
-        description="E-GUITAP : présentation, mission, vision et valeurs de l'entreprise."
-      />
+      <Seo {...PAGE_META['/entreprise']} />
       <PageHero
         eyebrow="L'entreprise"
         title={company.brandName}

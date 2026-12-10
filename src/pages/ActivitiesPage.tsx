@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { Seo } from '../components/ui/Seo';
+import { PAGE_META } from '../content/pageMeta';
 import { PageHero } from '../components/ui/PageHero';
 import { stockImage } from '../content/stockPhotos';
 import { Section } from '../components/ui/Section';
@@ -20,10 +21,7 @@ export function ActivitiesPage() {
 
   return (
     <>
-      <Seo
-        title="Nos activités"
-        description="BTP, immobilier et aménagement foncier, commerce général, import-export : les domaines d'activité et prestations d'E-GUITAP."
-      />
+      <Seo {...PAGE_META['/activites']} />
       <PageHero
         eyebrow="Nos activités"
         title="Nos domaines d'activité"

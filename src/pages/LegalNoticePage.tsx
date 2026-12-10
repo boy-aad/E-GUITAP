@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Seo } from '../components/ui/Seo';
+import { PAGE_META } from '../content/pageMeta';
 import { PageHero } from '../components/ui/PageHero';
 import { useSiteContent } from '../data/useSiteContent';
 import { STOCK_PHOTO_CREDITS } from '../content/stockPhotos';
@@ -20,7 +21,7 @@ export function LegalNoticePage() {
   const { legal } = company;
   return (
     <>
-      <Seo title="Mentions légales" description="Mentions légales du site E-GUITAP." />
+      <Seo {...PAGE_META['/mentions-legales']} />
       <PageHero eyebrow="Informations légales" title="Mentions légales" />
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-14 sm:px-6 lg:py-20">
         <section className="space-y-3">

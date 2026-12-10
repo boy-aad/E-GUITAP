@@ -1,5 +1,6 @@
 import { Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
 import { Seo } from '../components/ui/Seo';
+import { PAGE_META } from '../content/pageMeta';
 import { PageHero } from '../components/ui/PageHero';
 import { stockImage } from '../content/stockPhotos';
 import { useSiteContent } from '../data/useSiteContent';
@@ -38,10 +39,7 @@ export function ContactPage() {
 
   return (
     <>
-      <Seo
-        title="Contact"
-        description="Contacter E-GUITAP à Dubréka et Conakry : téléphone, WhatsApp, e-mail et demande de renseignements."
-      />
+      <Seo {...PAGE_META['/contact']} />
       <PageHero
         eyebrow="Contact"
         title={intro?.title ?? 'Contacter E-GUITAP'}

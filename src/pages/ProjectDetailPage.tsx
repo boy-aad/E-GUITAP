@@ -1,6 +1,7 @@
 import { useParams } from 'react-router';
 import { ArrowUpRight, Info, MapPin, Ruler } from 'lucide-react';
 import { Seo } from '../components/ui/Seo';
+import { projectMeta } from '../content/pageMeta';
 import { PageHero } from '../components/ui/PageHero';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -33,8 +34,7 @@ export function ProjectDetailPage() {
   return (
     <>
       <Seo
-        title={project.name}
-        description={`${project.name} — projet foncier E-GUITAP, superficie annoncée de ${formatHectares(project.areaHa)}. ${project.summary}`}
+        {...projectMeta(project)}
         image={projectPhotos(project)[0]?.src}
       />
       <PageHero
